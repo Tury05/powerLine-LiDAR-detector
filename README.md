@@ -79,7 +79,25 @@ python src/ground_seg.py -g <input>
 ./rust_module/target/release/pl-detector <input> <output>
 ```
 
-### 3️⃣ Metrics calculation
+### 3️⃣ Vectorization (Convert Points to Polylines)
+
+After extracting the power line points with the Rust module, you can vectorize the point cloud into explicit 3D lines (`.ply` format). This tool uses **Anisotropic Directional Graph Clustering** to separate closely running parallel wires accurately without bridging them horizontally, and then generates clean continuous polylines using a directional Minimum Spanning Tree.
+
+```bash
+python vectorize_wires.py <input.las> <output_directory>
+```
+
+**Parameters (Optional):**
+- `--voxel_size`: Voxel resolution for downsampling. Keep small (`0.1`-`0.2`) to properly separate closely spaced parallel wires. (default: `0.2` meters).
+- `--max_dist`: Maximum distance to connect points during clustering (default: `1.0` meters).
+- `--alignment`: Directional alignment threshold for horizontal wires (default: `0.85`).
+
+Example:
+```bash
+python vectorize_wires.py outputs/filtered.las outputs/vectorized/ --voxel_size 0.2 --max_dist 1.0 --alignment 0.85
+```
+
+### 4️⃣ Metrics calculation
 
 ```bash
 ./rust_module/target/release/metrics <processed_tiles_folder> <ground_truth_tiles_folder> <original_tiles_folder>
